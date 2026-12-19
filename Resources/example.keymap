@@ -1,0 +1,206 @@
+/*
+ * Silakka54 keymap (uses the Lily58 shield; the 4 Lily58-only keys are &none)
+ *
+ * IMPORTANT: written for the GERMAN macOS keyboard layout (Deutsch, ISO).
+ * ZMK sends US keycodes, macOS turns them into German characters:
+ *   &kp Y -> Z,  &kp Z -> Y,  &kp MINUS -> ß,  &kp LBKT -> Ü,
+ *   &kp SEMI -> Ö,  &kp SQT -> Ä,  &kp SLASH -> -,  &kp RBKT -> +
+ * Symbols are therefore built from Shift (LS) / Option (LA) combinations.
+ * macOS swaps the ^ and < keys for this keyboard, so here GRAVE sends <
+ * and NON_US_BSLH sends ^. If they ever come out swapped, swap them back.
+ *
+ * WINDOWS MODE: layers WIN / NAV_W / SYM_W hold the German WINDOWS codes
+ * (AltGr = RA() instead of Option, Ctrl instead of Cmd). NAV+1 selects
+ * Bluetooth profile 1 + Mac mode, NAV+2 profile 2 + Windows mode.
+ * NAV+8 / NAV+9 switch the mode by hand (e.g. over USB).
+ * Shortcut letters follow the German layout: Undo is Cmd/Ctrl + keycode Y.
+ *
+ * HELP keys: hold a layer + the outer home-row key of the free hand
+ * (Sym: F18 on the left, Nav: F19 on the right). The Spickzettel menu bar
+ * app opens its cheat sheet on exactly that layer.
+ *
+ * Key positions (for hold-trigger-key-positions):
+ *   0- 5 |  6-11      row 0
+ *  12-17 | 18-23      row 1
+ *  24-29 | 30-35      row 2 (home row)
+ *  36-41 42 43 44-49  row 3 (42/43 do not exist on the Silakka54)
+ *  50 51 52 53 54 55 56 57  thumbs (53/54 do not exist)
+ *
+ * SPDX-License-Identifier: MIT
+ */
+
+#include <behaviors.dtsi>
+#include <dt-bindings/zmk/keys.h>
+#include <dt-bindings/zmk/bt.h>
+#include <dt-bindings/zmk/outputs.h>
+
+#define BASE 0
+#define NAV  1
+#define SYM  2
+#define WIN  3
+#define NAV_W 4
+#define SYM_W 5
+
+#define LEFT_KEYS  0 1 2 3 4 5 12 13 14 15 16 17 24 25 26 27 28 29 36 37 38 39 40 41
+#define RIGHT_KEYS 6 7 8 9 10 11 18 19 20 21 22 23 30 31 32 33 34 35 44 45 46 47 48 49
+#define THUMBS     50 51 52 53 54 55 56 57
+
+/* Caps Word: German - and _ (SLASH / Shift+SLASH) keep it active */
+&caps_word {
+    continue-list = <SLASH LS(SLASH) BSPC DEL>;
+};
+
+/ {
+    behaviors {
+        /* Home-row mods: only become a modifier when the next key is pressed
+         * with the OTHER hand (or a thumb). Fast same-hand rolls stay letters. */
+        hml: home_row_mod_left {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "HRM links";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <RIGHT_KEYS THUMBS>;
+            hold-trigger-on-release;
+        };
+
+        hmr: home_row_mod_right {
+            compatible = "zmk,behavior-hold-tap";
+            display-name = "HRM rechts";
+            #binding-cells = <2>;
+            flavor = "balanced";
+            tapping-term-ms = <280>;
+            quick-tap-ms = <175>;
+            require-prior-idle-ms = <150>;
+            bindings = <&kp>, <&kp>;
+            hold-trigger-key-positions = <LEFT_KEYS THUMBS>;
+            hold-trigger-on-release;
+        };
+    };
+
+    macros {
+        prof_mac: profile_mac {
+            compatible = "zmk,behavior-macro";
+            display-name = "BT 1 + Mac";
+            #binding-cells = <0>;
+            bindings = <&bt BT_SEL 0>, <&to BASE>;
+        };
+
+        prof_win: profile_win {
+            compatible = "zmk,behavior-macro";
+            display-name = "BT 2 + Windows";
+            #binding-cells = <0>;
+            bindings = <&bt BT_SEL 1>, <&to WIN>;
+        };
+    };
+
+    keymap {
+        compatible = "zmk,keymap";
+
+        base_layer {
+// ------------------------------------------------------------------------------------------------
+// |  ESC  |  1   |  2   |  3   |  4   |  5   |             |  6   |  7   |  8   |  9   |  0   |  ß  |
+// | TAB   |  Q   |  W   |  E   |  R   |  T   |             |  Z   |  U   |  I   |  O   |  P   |  Ü  |
+// |CAPSWRD|A/Ctl |S/Opt |D/Cmd |F/Sft |  G   |             |  H   |J/Sft |K/Cmd |L/Opt |Ö/Ctl |  Ä  |
+// | <  >  |  Y   |  X   |  C   |  V   |  B   |             |  N   |  M   |  ,   |  .   |  -   | # ' |
+//                       | CMD  | NAV  |SPACE |             | BSPC | SYM  |ENTER |
+            display-name = "Base";
+            bindings = <
+&kp ESC   &kp N1        &kp N2        &kp N3        &kp N4        &kp N5                           &kp N6    &kp N7        &kp N8        &kp N9        &kp N0         &kp MINUS
+&kp TAB   &kp Q         &kp W         &kp E         &kp R         &kp T                            &kp Y     &kp U         &kp I         &kp O         &kp P          &kp LBKT
+&caps_word &hml LCTRL A  &hml LALT S   &hml LGUI D   &hml LSHFT F  &kp G                            &kp H     &hmr RSHFT J  &hmr RGUI K   &hmr RALT L   &hmr RCTRL SEMI &kp SQT
+&kp GRAVE &kp Z         &kp X         &kp C         &kp V         &kp B      &none      &none      &kp N     &kp M         &kp COMMA     &kp DOT       &kp SLASH      &kp NON_US_HASH
+                                      &kp LGUI      &mo NAV       &kp SPACE  &none      &none      &kp BSPC  &mo SYM       &kp RET
+            >;
+        };
+
+        nav_layer {
+// ------------------------------------------------------------------------------------------------
+// | BTCLR |BT1Mac|BT2Win| BT3  | BT4  | BT5  |             | USB  | BLE  | Mac  | Win  | BOOT |BTCLRALL|
+// |       | Vol- | Vol+ | Mute | Play | Next |             | Pos1 | PgDn | PgUp | Ende | Entf |        |
+// |       | Ctrl | Opt  | Cmd  | Shift|      |             |  <-  |  v   |  ^   |  ->  |      | HELP*  |
+// |       | Undo | Cut  | Copy | Paste| Redo |             |      |Wort<-|Wort->|      |      |        |
+//                       |      |(held)|      |             |      |      |      |
+// HELP* = F19: opens the Spickzettel cheat sheet app (macOS menu bar) on the Nav layer.
+            display-name = "Nav";
+            bindings = <
+&bt BT_CLR &prof_mac    &prof_win    &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4                     &out OUT_USB &out OUT_BLE  &to BASE       &to WIN   &bootloader &bt BT_CLR_ALL
+&trans     &kp C_VOL_DN &kp C_VOL_UP &kp C_MUTE   &kp C_PP     &kp C_NEXT                       &kp HOME     &kp PG_DN     &kp PG_UP      &kp END   &kp DEL     &trans
+&trans     &kp LCTRL    &kp LALT     &kp LGUI     &kp LSHFT    &trans                           &kp LEFT     &kp DOWN      &kp UP         &kp RIGHT &trans      &kp F19
+&trans     &kp LG(Y)    &kp LG(X)    &kp LG(C)    &kp LG(V)    &kp LG(LS(Y)) &none     &none    &trans       &kp LA(LEFT)  &kp LA(RIGHT)  &trans    &trans      &trans
+                                     &trans       &trans       &trans        &none     &none    &trans       &trans        &trans
+            >;
+        };
+
+        sym_layer {
+// ------------------------------------------------------------------------------------------------
+// |  F1   |  F2  |  F3  |  F4  |  F5  |  F6  |             |  F7  |  F8  |  F9  | F10  | F11  | F12 |
+// |       |  `   |  <   |  >   |  -   |  |   |             |  ^   |  {   |  }   |  $   |  \   |  ´  |
+// | HELP* |  !   |  *   |  /   |  =   |  &   |             |  #   |  (   |  )   |  ;   |  "   |  '  |
+// |       |  ~   |  +   |  [   |  ]   |  %   |             |  @   |  :   |  ?   |  _   |  €   |     |
+//                       |      |      |      |             |      |(held)|      |
+// ` ^ ~ ´ are dead keys on German macOS: press Space afterwards.
+// HELP* = F18: opens the Spickzettel cheat sheet app (macOS menu bar) on the Sym layer.
+            display-name = "Sym";
+            bindings = <
+&kp F1  &kp F2        &kp F3          &kp F4          &kp F5        &kp F6                     &kp F7         &kp F8     &kp F9     &kp F10       &kp F11       &kp F12
+&trans  &kp LS(EQUAL) &kp GRAVE &kp LS(GRAVE) &kp SLASH &kp LA(N7)                 &kp NON_US_BSLH      &kp LA(N8) &kp LA(N9) &kp LS(N4)    &kp LA(LS(N7)) &kp EQUAL
+&kp F18 &kp LS(N1)    &kp LS(RBKT)    &kp LS(N7)      &kp LS(N0)    &kp LS(N6)                 &kp NON_US_HASH &kp LS(N8) &kp LS(N9) &kp LS(COMMA) &kp LS(N2)    &kp LS(NON_US_HASH)
+&trans  &kp LA(N)     &kp RBKT        &kp LA(N5)      &kp LA(N6)    &kp LS(N5) &none   &none   &kp LA(L)      &kp LS(DOT) &kp LS(MINUS) &kp LS(SLASH) &kp LA(E)   &trans
+                                      &trans          &trans        &trans     &none   &none   &trans         &trans     &trans
+            >;
+        };
+
+        win_layer {
+// Windows overlay on top of Base: only the keys that differ.
+// | <  >  | (German Windows: NON_US_BSLH)        thumbs: CTRL | NAV_W | . . . | SYM_W
+            display-name = "Win";
+            bindings = <
+&trans    &trans  &trans  &trans  &trans  &trans                      &trans  &trans  &trans  &trans  &trans  &trans
+&trans    &trans  &trans  &trans  &trans  &trans                      &trans  &trans  &trans  &trans  &trans  &trans
+&trans    &trans  &trans  &trans  &trans  &trans                      &trans  &trans  &trans  &trans  &trans  &trans
+&kp NON_US_BSLH &trans &trans &trans &trans &trans &trans   &trans    &trans  &trans  &trans  &trans  &trans  &trans
+                          &kp LCTRL &mo NAV_W &trans &trans &trans    &trans  &mo SYM_W &trans
+            >;
+        };
+
+        nav_win_layer {
+// Like Nav, but Ctrl shortcuts: Undo = Ctrl+Z (keycode Y), Redo = Ctrl+Y (keycode Z), word jump = Ctrl+arrow
+            display-name = "Nav Win";
+            bindings = <
+&bt BT_CLR &prof_mac    &prof_win    &bt BT_SEL 2 &bt BT_SEL 3 &bt BT_SEL 4                     &out OUT_USB &out OUT_BLE  &to BASE       &to WIN   &bootloader &bt BT_CLR_ALL
+&trans     &kp C_VOL_DN &kp C_VOL_UP &kp C_MUTE   &kp C_PP     &kp C_NEXT                       &kp HOME     &kp PG_DN     &kp PG_UP      &kp END   &kp DEL     &trans
+&trans     &kp LCTRL    &kp LALT     &kp LGUI     &kp LSHFT    &trans                           &kp LEFT     &kp DOWN      &kp UP         &kp RIGHT &trans      &trans
+&trans     &kp LC(Y)    &kp LC(X)    &kp LC(C)    &kp LC(V)    &kp LC(Z)     &none     &none    &trans       &kp LC(LEFT)  &kp LC(RIGHT)  &trans    &trans      &trans
+                                     &trans       &trans       &trans        &none     &none    &trans       &trans        &trans
+            >;
+        };
+
+        sym_win_layer {
+// Same symbols as Sym, German WINDOWS codes (AltGr = RA). ^ ` ´ are dead keys.
+            display-name = "Sym Win";
+            bindings = <
+&kp F1  &kp F2        &kp F3          &kp F4              &kp F5        &kp F6                     &kp F7          &kp F8     &kp F9     &kp F10       &kp F11       &kp F12
+&trans  &kp LS(EQUAL) &kp NON_US_BSLH &kp LS(NON_US_BSLH) &kp SLASH     &kp RA(NON_US_BSLH)        &kp GRAVE       &kp RA(N7) &kp RA(N0) &kp LS(N4)    &kp RA(MINUS) &kp EQUAL
+&trans  &kp LS(N1)    &kp LS(RBKT)    &kp LS(N7)          &kp LS(N0)    &kp LS(N6)                 &kp NON_US_HASH &kp LS(N8) &kp LS(N9) &kp LS(COMMA) &kp LS(N2)    &kp LS(NON_US_HASH)
+&trans  &kp RA(RBKT)  &kp RBKT        &kp RA(N8)          &kp RA(N9)    &kp LS(N5) &none   &none   &kp RA(Q)       &kp LS(DOT) &kp LS(MINUS) &kp LS(SLASH) &kp RA(E)   &trans
+                                      &trans              &trans        &trans     &none   &none   &trans          &trans     &trans
+            >;
+        };
+
+        extra_1 {
+            status = "reserved";
+        };
+
+        extra_2 {
+            status = "reserved";
+        };
+
+        extra_3 {
+            status = "reserved";
+        };
+    };
+};
